@@ -586,10 +586,10 @@ void slg::RenderConfig::save_construct_data(
     // save data required to construct instance
 
 	// Save Configuration
-	PropertiesUPtr completeCfg;
+	auto completeCfg = std::make_unique<luxrays::Properties>();
 	completeCfg->Set(*t->cfg);
 	completeCfg->Set(t->saveAdditionalCfg);
-	ar << t->cfg;
+	ar << completeCfg;
 
 	// Save internal Scene
 	ar << t->internalScene;
