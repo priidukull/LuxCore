@@ -1693,7 +1693,7 @@ T RenderConfigImpl::ReadFromSIF() const {
 		"RenderConfig: trying to read from serialization but input is not available"
 	);
 
-	T t;
+	T t{};
 	sif->GetArchive() >> t;
 	return t;
 }
@@ -1705,7 +1705,7 @@ RenderConfigImpl::RenderConfigImpl(
 		std::unique_ptr<FilmImpl>& startFilm  // Out parameter
 ) :
 	sif(fileName),
-	renderConfig(ReadFromSIF<slg::RenderConfigUPtr>()),
+	renderConfig(ReadFromSIF<slg::RenderConfig *>()),  // Saved as a pointer
 	internalScene(SceneImpl::Create(std::ref(renderConfig->GetScene()))),
 	sceneRef(*internalScene)
 {

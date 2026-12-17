@@ -489,8 +489,11 @@ PropertiesUPtr RenderConfig::ToProperties(const Properties &cfg) {
 RenderConfigUPtr RenderConfig::LoadSerialized(const std::string &fileName) {
 	SerializationInputFile sif(fileName);
 
-	RenderConfigUPtr renderConfig;
-	sif.GetArchive() >> renderConfig;
+	// Load a pointer, as SaveSerialized() saves one: a RenderConfigUPtr read
+	// from the archive expects the smart pointer's own header there
+	RenderConfig *renderConfigPtr = nullptr;
+	sif.GetArchive() >> renderConfigPtr;
+	RenderConfigUPtr renderConfig(renderConfigPtr);
 
 	if (!sif.IsGood())
 		throw runtime_error(
@@ -520,7 +523,9 @@ void RenderConfig::SaveSerialized(
 	renderConfig->saveAdditionalCfg.Clear();
 	renderConfig->saveAdditionalCfg.Set(additionalCfg);
 
-	sof.GetArchive() << renderConfig;
+	// Save a pointer, as LoadSerialized() reads one
+	const RenderConfig *renderConfigPtr = renderConfig.get();
+	sof.GetArchive() << renderConfigPtr;
 
 	renderConfig->saveAdditionalCfg.Clear();
 
@@ -550,7 +555,9 @@ void RenderConfig::SaveSerialized(
 	renderConfig.saveAdditionalCfg.Clear();
 	renderConfig.saveAdditionalCfg.Set(additionalCfg);
 
-	sof.GetArchive() << renderConfig;
+	// Save a pointer, as LoadSerialized() reads one: see Film::SaveSerialized()
+	const RenderConfig *renderConfigPtr = &renderConfig;
+	sof.GetArchive() << renderConfigPtr;
 
 	renderConfig.saveAdditionalCfg.Clear();
 
