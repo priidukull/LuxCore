@@ -679,6 +679,11 @@ private:
 	// Back link, not owned
 	RenderConfigImplConstRef renderConfig;
 
+	// The film loaded from a file to start from (resumed rendering): the
+	// slg::RenderSession only keeps a pointer to it and reads it in Start(), so
+	// it must live as long as the session (declared first, destroyed last)
+	slg::FilmUPtr startFilmFromFile;
+
 	// RenderSessionImpl creates and owns a slg::RenderSession and a FilmImpl
 	// RenderSession must not be shared
 	std::unique_ptr<slg::RenderSession> renderSession;
