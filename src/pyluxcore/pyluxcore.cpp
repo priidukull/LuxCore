@@ -3277,7 +3277,8 @@ static py::tuple RenderConfig_LoadResumeFile(const py::str &fileNameStr) {
 	  const std::string&, RenderStateImplRPtr&, FilmImplUPtr&
   >(fileName, startState, startFilm);
 
-  return py::make_tuple(config, startState, startFilm);
+  // The tuple takes over the config and the film
+  return py::make_tuple(std::move(config), startState, std::move(startFilm));
 }
 
 static std::unique_ptr<luxcore::detail::RenderConfigImpl>
@@ -3921,7 +3922,7 @@ PYBIND11_MODULE(pyluxcore, m) {
 		py::keep_alive<1, 2>(),
 		py::keep_alive<1, 3>()
 	)
-    //.def(py::init(&RenderConfig_LoadFile)) TODO
+    .def(py::init(&RenderConfig_LoadFile))
     .def("GetProperties", &luxcore::detail::RenderConfigImpl::GetProperties)
     .def("GetProperty", &luxcore::detail::RenderConfigImpl::GetProperty)
     .def("GetScene", &RenderConfig_GetScene)
@@ -3961,10 +3962,28 @@ PYBIND11_MODULE(pyluxcore, m) {
 	)
 
 	.def(
-		py::init<>(&RenderSessionImpl::Create
-			<RenderConfigImpl&, RenderStateImplRPtr&, FilmImplStandalone& >
-		),
-		py::keep_alive<1, 2>()
+		// Python only knows the base class (Film), so the start film is taken as
+		// one: it must be a stand-alone film (loaded from a file), as
+		// RenderConfig.LoadResumeFile() returns. The session only keeps a pointer
+		// to it, hence the keep_alive
+		py::init([](
+			RenderConfigImpl& config,
+			RenderStateImplRPtr& startState,
+			FilmImpl& startFilm
+		) {
+			auto standalone = dynamic_cast<FilmImplStandalone *>(&startFilm);
+			if (!standalone)
+				throw std::runtime_error(
+					"RenderSession: the start film must be a stand-alone film"
+					" (loaded from a file), not the film of a session"
+				);
+			return RenderSessionImpl::Create
+				<RenderConfigImpl&, RenderStateImplRPtr&, FilmImplStandalone&>(
+					config, startState, *standalone
+				);
+		}),
+		py::keep_alive<1, 2>(),
+		py::keep_alive<1, 4>()
 	)
 	//TODO
     //.def("GetRenderConfig", &RenderSession_GetRenderConfig)

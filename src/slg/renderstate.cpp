@@ -46,8 +46,11 @@ void RenderState::CheckEngineTag(const std::string &tag) {
 RenderStateSPtr RenderState::LoadSerialized(const std::string &fileName) {
 	SerializationInputFile sif(fileName);
 
-	RenderStateSPtr renderState;
-	sif.GetArchive() >> renderState;
+	// Load a pointer, as SaveSerialized() saves one: a RenderStateSPtr read from
+	// the archive expects the smart pointer's own header there
+	RenderState *renderStatePtr = nullptr;
+	sif.GetArchive() >> renderStatePtr;
+	RenderStateSPtr renderState(renderStatePtr);
 
 	if (!sif.IsGood())
 		throw runtime_error("Error while loading serialized render state: " + fileName);
