@@ -879,8 +879,8 @@ def main():
         ExtractConfiguration()
         StrandsRender()
         ImagePipelineEdit()
-        # SaveResumeRenderingS()
-        # SaveResumeRenderingM()
+        SaveResumeRenderingM()
+        SaveResumeRenderingS()
 
         print("Copying results", flush=True)
 

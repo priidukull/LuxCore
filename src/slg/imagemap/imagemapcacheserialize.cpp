@@ -75,6 +75,7 @@ template<class Archive> void ImageMapCache::load(Archive &ar, const u_int versio
 	ar & s;
 	mapNames.resize(s);
 	maps.resize(s);
+	resizePolicyToApply.resize(s);
 
 	for (u_int i = 0; i < maps.size(); ++i) {
 		// Load the name
@@ -87,9 +88,10 @@ template<class Archive> void ImageMapCache::load(Archive &ar, const u_int versio
 		resizePolicyToApply[i] = rpta;
 
 		// Load the ImageMap
-		ImageMapUPtr im;
+		// (a shared pointer, as save() saves maps[i])
+		ImageMapSPtr im;
 		ar & im;
-		maps[i] = std::move(im);
+		maps[i] = im;
 
 		// The image is internally store always with a 1.0 gamma
 		const std::string key = GetCacheKey(name, ImageMapConfig(1.f,

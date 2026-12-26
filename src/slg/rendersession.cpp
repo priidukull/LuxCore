@@ -280,7 +280,9 @@ static size_t SaveRsmFile(RenderSession *renderSession, const std::string &fileN
 	SerializationOutputFile sof(fileName);
 
 	// Save the render configuration and the scene
-	sof.GetArchive() << renderSession->renderConfig;
+	// (a pointer, as the resume file is read back: see Film::SaveSerialized())
+	const RenderConfig *renderConfigPtr = &renderSession->renderConfig;
+	sof.GetArchive() << renderConfigPtr;
 
 	// Save the render state
 	auto renderState = renderSession->GetRenderState();

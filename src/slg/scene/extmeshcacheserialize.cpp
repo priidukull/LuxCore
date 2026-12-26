@@ -37,9 +37,10 @@ template<class Archive> void ExtMeshCache::load(Archive &ar, const u_int version
 	ar & size;
 
 	for (u_int i = 0; i < size; ++i) {
-		// Load the mesh
-		luxrays::ExtMeshUPtr m;
-		ar & m;
+		// Load the mesh (a pointer, as save() saves one)
+		luxrays::ExtMesh *meshPtr = nullptr;
+		ar & meshPtr;
+		luxrays::ExtMeshUPtr m(meshPtr);
 		SDL_LOG("Loading serialized mesh: " << m->GetName());
 		meshes.DefineObj(std::move(m));
 	}
@@ -54,8 +55,9 @@ template<class Archive> void ExtMeshCache::save(Archive &ar, const u_int version
 
 	for (u_int i = 0; i < size; ++i) {
 		auto& obj = meshes.objs[i];
-		auto ptr = obj.get();
-		ExtMeshUPtr m{dynamic_cast<ExtMesh *>(ptr)};
+		// The cache keeps owning the mesh: save a plain pointer to it (a second
+		// owning pointer here would delete the mesh at the end of the iteration)
+		const ExtMesh *m = dynamic_cast<const ExtMesh *>(obj.get());
 		SDL_LOG("Saving serialized mesh: " << m->GetName());
 
 		// Save the mesh
